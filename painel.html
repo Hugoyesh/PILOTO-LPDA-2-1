@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dents LPDA – Painel (demonstração)</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#2A1A12; --panel:#3A2418; --line:#5C3A2A; --text:#FFF3E8; --muted:#D2B8A4;
+  --neon:#1EA7FF; --neon-soft:rgba(30,167,255,.35); --on-neon:#04101F;
+  --ok:#4ADE9A; --warn:#FFC857; --err:#FF7A8A; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:12px}
+.marca svg{width:30px;height:34px;filter:drop-shadow(0 0 8px var(--neon-soft))}
+.marca path{fill:var(--panel);stroke:var(--neon);stroke-width:2.6;stroke-linejoin:round}
+h1{font-size:1.35rem;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--neon)}
+.aviso-demo{margin:16px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem}
+.btn{display:inline-block;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--neon)}
+.btn.neon{background:var(--neon);color:var(--on-neon);border-color:var(--neon);box-shadow:0 0 14px var(--neon-soft)}
+.btn[disabled]{opacity:.45;cursor:default;box-shadow:none;border-color:var(--line);background:transparent;color:var(--muted)}
+.btn:focus-visible{outline:3px solid var(--neon);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:1.8rem;line-height:1.1}
+.kpi span{color:var(--muted);font-size:.88rem}
+.kpi.alerta b{color:var(--err)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.filtros button[aria-pressed="true"]{background:var(--neon);color:var(--on-neon);border-color:var(--neon)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px 10px}
+.rolagem{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:720px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+.chip.producao{color:var(--neon)}
+.chip.pronto{color:var(--warn)}
+.chip.entrega{color:var(--neon);background:rgba(30,167,255,.14)}
+.chip.entregue{color:var(--ok)}
+.chip.atrasado{color:var(--err);margin-left:6px}
+.vazio{padding:22px;text-align:center;color:var(--muted)}
+#aviso{min-height:1.5em;margin:14px 0 0;color:var(--ok);font-size:.92rem}
+.rodape{margin-top:18px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topo">
+    <div class="marca">
+      <svg viewBox="0 0 56 64" aria-hidden="true"><path d="M20 8c-6 0-12 3-12 11 0 7 3 11 4 19 1 8 2 18 7 18 4 0 4-13 9-13s5 13 9 13c5 0 6-10 7-18 1-8 4-12 4-19 0-8-6-11-12-11-4 0-6 2-8 2s-4-2-8-2z"/></svg>
+      <h1>Dents <span>LPDA</span> · Painel</h1>
+    </div>
+    <div>
+      <a class="btn" href="orcamento.html">Página de orçamento</a>
+      <a class="btn" href="index.html">Sair</a>
+    </div>
+  </header>
+
+  <p class="aviso-demo">Versão de demonstração: os pedidos, nomes e valores abaixo são de exemplo. Clique nos botões da coluna “Ação” para simular o andamento de um pedido.</p>
+
+  <section class="kpis" aria-label="Resumo">
+    <div class="kpi"><b id="k-producao">0</b><span>Em produção</span></div>
+    <div class="kpi"><b id="k-pronto">0</b><span>Prontos para sair</span></div>
+    <div class="kpi"><b id="k-entrega">0</b><span>Com o motoboy</span></div>
+    <div class="kpi alerta"><b id="k-atrasado">0</b><span>Atrasados</span></div>
+    <div class="kpi"><b id="k-valor">R$ 0</b><span>Valor em pedidos abertos</span></div>
+  </section>
+
+  <div class="filtros" id="filtros" role="group" aria-label="Filtrar pedidos"></div>
+
+  <div class="card">
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Trabalho</th><th>Cor</th><th>Prazo</th><th>Valor</th><th>Situação</th><th>Ação</th></tr></thead>
+        <tbody id="corpo"></tbody>
+      </table>
+    </div>
+    <p class="vazio" id="vazio" hidden>Nenhum pedido nesta situação.</p>
+  </div>
+
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <p><button class="btn" id="reiniciar" type="button">Reiniciar exemplo</button></p>
+  <p class="rodape">Dents LPDA · gestão de laboratório de prótese · demonstração</p>
+</div>
+
+<script>
+var HOJE = new Date(); HOJE.setHours(0, 0, 0, 0);
+function dia(n){ var d = new Date(HOJE); d.setDate(d.getDate() + n); return d; }
+
+var ROTULO  = { producao: "Em produção", pronto: "Pronto", entrega: "Com o motoboy", entregue: "Entregue" };
+var BOTAO   = { producao: "Marcar como pronto", pronto: "Saiu com o motoboy", entrega: "Confirmar entrega" };
+var PROXIMO = { producao: "pronto", pronto: "entrega", entrega: "entregue" };
+var FILTROS = [["todos", "Todos"], ["producao", "Em produção"], ["pronto", "Prontos"], ["entrega", "Com o motoboy"], ["entregue", "Entregues"]];
+
+function dadosIniciais(){
+  return [
+    { id: 1042, cliente: "Dra. Exemplo A",       trabalho: "Coroa de zircônia",          cor: "A2",  prazo: -1, valor: 380,  status: "producao" },
+    { id: 1043, cliente: "Dr. Exemplo B",        trabalho: "Prótese total superior",     cor: "A3",  prazo: 2,  valor: 650,  status: "producao" },
+    { id: 1044, cliente: "Clínica Exemplo Sorriso", trabalho: "Ponte de 3 elementos",    cor: "B1",  prazo: 0,  valor: 1240, status: "pronto" },
+    { id: 1045, cliente: "Dra. Exemplo C",       trabalho: "Prótese sobre implante",     cor: "A2",  prazo: 3,  valor: 1800, status: "producao" },
+    { id: 1046, cliente: "Dr. Exemplo D",        trabalho: "Placa miorrelaxante",        cor: "-",   prazo: 1,  valor: 290,  status: "pronto" },
+    { id: 1047, cliente: "Clínica Exemplo Dental", trabalho: "Prótese parcial removível", cor: "C1", prazo: 0,  valor: 720,  status: "entrega" },
+    { id: 1048, cliente: "Dra. Exemplo E",       trabalho: "Reembasamento",              cor: "-",   prazo: -2, valor: 180,  status: "entregue" },
+    { id: 1049, cliente: "Dr. Exemplo F",        trabalho: "Coroa de porcelana",         cor: "BL1", prazo: 4,  valor: 420,  status: "producao" }
+  ];
+}
+
+var pedidos = dadosIniciais();
+var filtro = "todos";
+
+function el(tag, classe, texto){
+  var e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+function atrasado(p){ return p.prazo < 0 && (p.status === "producao" || p.status === "pronto"); }
+function reais(n){ return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }); }
+function dataCurta(n){ return dia(n).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }); }
+
+function contar(s){ return pedidos.filter(function(p){ return p.status === s; }).length; }
+
+function desenhar(){
+  document.getElementById("k-producao").textContent = contar("producao");
+  document.getElementById("k-pronto").textContent   = contar("pronto");
+  document.getElementById("k-entrega").textContent  = contar("entrega");
+  document.getElementById("k-atrasado").textContent = pedidos.filter(atrasado).length;
+  var aberto = pedidos.filter(function(p){ return p.status !== "entregue"; })
+                      .reduce(function(soma, p){ return soma + p.valor; }, 0);
+  document.getElementById("k-valor").textContent = reais(aberto);
+
+  var corpo = document.getElementById("corpo");
+  corpo.textContent = "";
+  var lista = pedidos.filter(function(p){ return filtro === "todos" || p.status === filtro; });
+  document.getElementById("vazio").hidden = lista.length > 0;
+
+  lista.forEach(function(p){
+    var tr = el("tr");
+    tr.appendChild(el("td", "", "#" + p.id));
+    tr.appendChild(el("td", "", p.cliente));
+    tr.appendChild(el("td", "", p.trabalho));
+    tr.appendChild(el("td", "", p.cor));
+    tr.appendChild(el("td", "", dataCurta(p.prazo)));
+    tr.appendChild(el("td", "", reais(p.valor)));
+
+    var tdSit = el("td");
+    tdSit.appendChild(el("span", "chip " + p.status, ROTULO[p.status]));
+    if (atrasado(p)) tdSit.appendChild(el("span", "chip atrasado", "Atrasado"));
+    tr.appendChild(tdSit);
+
+    var tdAcao = el("td");
+    var b = el("button", "btn" + (p.status === "entregue" ? "" : " neon"), p.status === "entregue" ? "Concluído" : BOTAO[p.status]);
+    b.type = "button";
+    if (p.status === "entregue") b.disabled = true;
+    b.addEventListener("click", function(){ avancar(p.id); });
+    tdAcao.appendChild(b);
+    tr.appendChild(tdAcao);
+
+    corpo.appendChild(tr);
+  });
+
+  document.querySelectorAll("#filtros button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-f") === filtro ? "true" : "false");
+  });
+}
+
+function avancar(id){
+  var p = pedidos.filter(function(x){ return x.id === id; })[0];
+  if (!p || !PROXIMO[p.status]) return;
+  p.status = PROXIMO[p.status];
+  var aviso = document.getElementById("aviso");
+  if (p.status === "pronto")   aviso.textContent = "Pedido #" + id + " pronto. (Simulação) O dentista recebe o aviso de que o trabalho está pronto.";
+  if (p.status === "entrega")  aviso.textContent = "Pedido #" + id + " saiu com o motoboy. (Simulação) O dentista recebe o aviso de entrega.";
+  if (p.status === "entregue") aviso.textContent = "Pedido #" + id + " entregue. (Simulação) Entrega confirmada.";
+  desenhar();
+}
+
+var caixaFiltros = document.getElementById("filtros");
+FILTROS.forEach(function(f){
+  var b = el("button", "btn", f[1]);
+  b.type = "button";
+  b.setAttribute("data-f", f[0]);
+  b.addEventListener("click", function(){ filtro = f[0]; desenhar(); });
+  caixaFiltros.appendChild(b);
+});
+
+document.getElementById("reiniciar").addEventListener("click", function(){
+  pedidos = dadosIniciais(); filtro = "todos";
+  document.getElementById("aviso").textContent = "Exemplo reiniciado.";
+  desenhar();
+});
+
+desenhar();
+</script>
+</body>
+</html>
