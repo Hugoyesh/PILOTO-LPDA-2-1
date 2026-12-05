@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratório de Prótese Dentária – Piloto</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F5F8F8; --card:#FFFFFF; --text:#12262F; --muted:#51666E; --line:#D5E0E3;
+  --accent:#17697A; --on-accent:#FFFFFF; --head:rgba(245,248,248,.94);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A20; --card:#14252C; --text:#E6EEF0; --muted:#9DB1B8; --line:#24363E;
+    --accent:#5CBBCB; --on-accent:#08181D; --head:rgba(14,26,32,.94); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A20; --card:#14252C; --text:#E6EEF0; --muted:#9DB1B8; --line:#24363E;
+  --accent:#5CBBCB; --on-accent:#08181D; --head:rgba(14,26,32,.94); color-scheme:dark;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head);z-index:10}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--head);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{font-weight:700;letter-spacing:-.01em;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acesso{font-size:15px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.acesso:hover,.acesso:focus-visible{color:var(--text)}
+nav{display:flex;gap:18px;font-size:15px}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover,nav a:focus-visible{color:var(--text)}
+.btn{display:inline-block;background:var(--accent);color:var(--on-accent);padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.shade:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.hero{padding:64px 0 40px}
+.hero h1{font-size:clamp(2.2rem,6.5vw,4rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 18px;max-width:14em}
+.hero p{max-width:34em;color:var(--muted);font-size:1.1rem;margin:0 0 26px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.strip{display:flex;margin-top:44px;border-radius:12px;overflow:hidden;border:1px solid var(--line);height:44px}
+.strip span{flex:1}
+section{padding:44px 0}
+h2{font-size:clamp(1.5rem,3.5vw,2rem);letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 26px;max-width:36em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;border-top:1px solid var(--line)}
+.item{padding:20px 20px 20px 0;border-bottom:1px solid var(--line)}
+.item h3{margin:0 0 4px;font-size:1.05rem}
+.item p{margin:0;color:var(--muted);font-size:.97rem}
+.steps{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));counter-reset:s;padding:0;list-style:none;margin:0}
+.steps li{counter-increment:s;padding-left:46px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:.97rem}
+blockquote{margin:0;padding:18px 20px;border-left:3px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0}
+blockquote footer{border:0;background:none;position:static;margin-top:8px;font-size:.9rem;color:var(--muted)}
+.quotes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:640px}
+label{display:block;font-weight:600;font-size:.95rem;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+textarea{min-height:90px;resize:vertical}
+.shades{display:flex;flex-wrap:wrap;gap:8px}
+.shade{width:52px;height:52px;border-radius:10px;border:2px solid var(--line);cursor:pointer;font-size:.8rem;font-weight:700;color:#3a3226;padding:0;display:grid;place-items:center;transition:transform .12s}
+.shade[aria-pressed="true"]{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 0 0 2px var(--accent)}
+.hint{font-size:.88rem;color:var(--muted);margin:8px 0 0}
+.note{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:.88rem;color:var(--muted);margin:0 0 20px}
+footer.site{border-top:1px solid var(--line);padding:28px 0 36px;color:var(--muted);font-size:.92rem;position:static;background:none}
+@media (max-width:640px){nav{display:none}.hero{padding-top:40px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shade{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#inicio" data-cfg="nome">Laboratório Exemplo</a>
+    <nav aria-label="Principal">
+      <a href="#servicos">Serviços</a>
+      <a href="#como">Como funciona</a>
+      <a href="#pedido">Pedir orçamento</a>
+    </nav>
+    <a class="acesso" href="index.html">← Acesso</a>
+    <a class="btn" href="#pedido">Orçamento</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <div class="wrap">
+    <div class="hero">
+      <h1>Próteses com prazo combinado e cor que bate com o paciente.</h1>
+      <p>Trabalhamos com próteses fixas, removíveis e sobre implantes. Você envia o pedido pelo WhatsApp, acompanha cada etapa e recebe o trabalho no consultório por motoboy.</p>
+      <div class="actions">
+        <a class="btn" href="#pedido">Pedir orçamento</a>
+        <a class="btn ghost" id="wa-direto" href="#">Falar no WhatsApp</a>
+      </div>
+      <div class="strip" aria-hidden="true">
+        <span style="background:#F4F0E6"></span><span style="background:#E9DFC8"></span><span style="background:#E3D4B5"></span><span style="background:#DCC7A0"></span><span style="background:#EEE6CF"></span><span style="background:#E6D9B8"></span><span style="background:#D9CCB0"></span><span style="background:#D8C8AE"></span>
+      </div>
+    </div>
+
+    <section id="servicos">
+      <h2>Serviços</h2>
+      <p class="lead">Texto de exemplo: troque pelos serviços reais do laboratório.</p>
+      <div class="grid">
+        <div class="item"><h3>Prótese total</h3><p>Montagem e acabamento com ajuste de mordida e estética natural.</p></div>
+        <div class="item"><h3>Prótese parcial removível</h3><p>Estrutura metálica ou flexível, conforme a indicação do dentista.</p></div>
+        <div class="item"><h3>Coroas e pontes</h3><p>Porcelana e zircônia, com cor escolhida na escala do dentista.</p></div>
+        <div class="item"><h3>Prótese sobre implante</h3><p>Trabalhos fixos e removíveis sobre implantes, incluindo protocolo.</p></div>
+        <div class="item"><h3>Reparos e reembasamentos</h3><p>Consertos rápidos, com prazo informado no momento do pedido.</p></div>
+        <div class="item"><h3>Placas e aparelhos</h3><p>Placas miorrelaxantes e protetores bucais sob medida.</p></div>
+        <div class="item"><h3>Entrega por motoboy</h3><p>Buscamos a moldagem e entregamos o trabalho pronto no consultório, com aviso quando o motoboy sai.<br>Saídas: <strong data-cfg="horarios">10h, 14h e 17h, de segunda a sexta</strong></p></div>
+      </div>
+    </section>
+
+    <section id="como">
+      <h2>Como funciona</h2>
+      <p class="lead">Do pedido à entrega, sem precisar ligar para saber onde está o trabalho.</p>
+      <ol class="steps">
+        <li><b>Você envia o pedido</b><span>Preencha o formulário abaixo ou mande a moldagem e a ficha pelo WhatsApp.</span></li>
+        <li><b>Confirmamos prazo e valor</b><span>Você recebe a confirmação antes de o trabalho começar.</span></li>
+        <li><b>Acompanhe o andamento</b><span>Avisamos quando o trabalho entra em produção, fica pronto e quando o motoboy sai para a entrega.</span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>O que dizem os dentistas</h2>
+      <p class="lead">Depoimentos de exemplo, para serem trocados por reais.</p>
+      <div class="quotes">
+        <blockquote>“Prazo cumprido e a cor veio exatamente como pedi.”<footer>Dra. Exemplo, clínica odontológica</footer></blockquote>
+        <blockquote>“Sempre sei em que etapa está o trabalho, sem precisar ligar.”<footer>Dr. Exemplo, consultório</footer></blockquote>
+      </div>
+    </section>
+
+    <section id="pedido">
+      <h2>Pedir orçamento</h2>
+      <p class="note">Versão piloto de teste: o botão abre o WhatsApp com a mensagem pronta. Nenhum dado é guardado nesta página.</p>
+      <div class="form">
+        <label for="nome-cli">Seu nome ou clínica</label>
+        <input id="nome-cli" autocomplete="name" placeholder="Ex.: Dra. Ana, Clínica Sorriso">
+
+        <label for="tipo">Tipo de trabalho</label>
+        <select id="tipo">
+          <option>Prótese total</option>
+          <option>Prótese parcial removível</option>
+          <option>Coroa ou ponte</option>
+          <option>Prótese sobre implante</option>
+          <option>Reparo ou reembasamento</option>
+          <option>Placa ou aparelho</option>
+        </select>
+
+        <label id="cor-label">Cor (escala de cores)</label>
+        <div class="shades" role="group" aria-labelledby="cor-label" id="shades"></div>
+        <p class="hint" id="cor-info">Nenhuma cor escolhida.</p>
+
+        <label for="motoboy">Motoboy</label>
+        <select id="motoboy">
+          <option>Buscar a moldagem e entregar o trabalho</option>
+          <option>Só entregar o trabalho pronto</option>
+          <option>Não preciso de motoboy</option>
+        </select>
+        <p class="hint">Saídas do motoboy: <span data-cfg="horarios">10h, 14h e 17h, de segunda a sexta</span></p>
+
+        <label for="prazo">Prazo desejado</label>
+        <input id="prazo" placeholder="Ex.: sexta-feira, 7 dias">
+
+        <label for="obs">Observações</label>
+        <textarea id="obs" placeholder="Dente, material, detalhes importantes"></textarea>
+
+        <p style="margin:18px 0 0"><button class="btn" id="enviar" type="button">Enviar pelo WhatsApp</button></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap"><span data-cfg="nome">Laboratório Exemplo</span> · <span data-cfg="cidade">Florianópolis, SC</span> · <a href="index.html">Área de acesso</a></div>
+</footer>
+
+<script>
+// Troque aqui os dados do laboratório. Número: país + DDD + telefone, só dígitos.
+var CONFIG = {
+  nome: "Laboratório Exemplo",
+  cidade: "Florianópolis, SC",
+  whatsapp: "5548999474018",
+  horarios: "10h, 14h e 17h, de segunda a sexta"
+};
+
+// Escala de cores (valores aproximados, só para visualização)
+var CORES = [
+  ["BL1","#F4F0E6"],["A1","#E9DFC8"],["A2","#E3D4B5"],["A3","#DCC7A0"],
+  ["B1","#EEE6CF"],["B2","#E6D9B8"],["C1","#D9CCB0"],["D2","#D8C8AE"]
+];
+
+var corEscolhida = "";
+
+document.querySelectorAll("[data-cfg]").forEach(function(el){
+  var v = CONFIG[el.getAttribute("data-cfg")];
+  if (v) el.textContent = v;
+});
+
+function linkWhats(texto){
+  return "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(texto);
+}
+
+document.getElementById("wa-direto").href = linkWhats("Olá! Vim pelo site e gostaria de falar sobre um trabalho.");
+
+var caixa = document.getElementById("shades");
+var info = document.getElementById("cor-info");
+CORES.forEach(function(c){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "shade";
+  b.textContent = c[0];
+  b.style.background = c[1];
+  b.setAttribute("aria-pressed", "false");
+  b.setAttribute("aria-label", "Cor " + c[0]);
+  b.addEventListener("click", function(){
+    var ja = b.getAttribute("aria-pressed") === "true";
+    caixa.querySelectorAll(".shade").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    if (ja) { corEscolhida = ""; info.textContent = "Nenhuma cor escolhida."; }
+    else { b.setAttribute("aria-pressed","true"); corEscolhida = c[0]; info.textContent = "Cor escolhida: " + c[0]; }
+  });
+  caixa.appendChild(b);
+});
+
+document.getElementById("enviar").addEventListener("click", function(){
+  var nome = document.getElementById("nome-cli").value.trim();
+  if (!nome) { document.getElementById("nome-cli").focus(); info.textContent = corEscolhida ? "Cor escolhida: " + corEscolhida : "Nenhuma cor escolhida."; alert("Informe seu nome ou clínica."); return; }
+  var linhas = [
+    "Olá! Gostaria de um orçamento.",
+    "Nome/clínica: " + nome,
+    "Trabalho: " + document.getElementById("tipo").value,
+    "Cor: " + (corEscolhida || "a definir"),
+    "Motoboy: " + document.getElementById("motoboy").value,
+    "Prazo desejado: " + (document.getElementById("prazo").value.trim() || "a combinar"),
+    "Observações: " + (document.getElementById("obs").value.trim() || "nenhuma")
+  ];
+  window.open(linkWhats(linhas.join("\n")), "_blank", "noopener");
+});
+</script>
+</body>
+</html>
